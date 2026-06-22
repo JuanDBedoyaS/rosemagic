@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Detalle Especial</title>
+    <!--Para llamar a los Estilos-->
+    <link rel="stylesheet" href="css/estilos.css">
+    <!--Favicon-->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌹</text></svg>">
+</head>
+<body>
+    <div id="form-container" class="card">
+        <h2>Crear Detalle Especial</h2>
+        <form id="rose-form">
+            <div class="input-group">
+                <label for="partner-name">Nombre de tu pareja: </label>
+                <input type="text" id="partner-name" placeholder="Ej: Mi Persona Favorita" required>
+            </div>
+
+            <div class="input-group">
+                <label for="reason">¿Cuál es el motivo? (Ocasión): </label>
+                <input type="text" id="reason" placeholder="Ej: Un día cualquiera para recordarte que..." required>
+            </div>
+
+            <div class="input-group">
+                <label for="partner-photo">Foto de ella (Aparecerá en el corazón):</label>
+                <input type="file" id="partner-photo" accept="image/*" required>
+            </div>
+
+            <div class="input-group">
+                <label for="poem">Escribe el poema, verso o piropo: </label>
+                <textarea id="poem" rows="5" placeholder="Escribe aquí las palabras que nacen del corazón...." required></textarea>
+            </div>
+
+            <button type="submit" id="btn-generate">Generar Detalle ✨</button>
+        </form>
+    </div>
+
+    <!-- PANTALLA 2: ESCENARIO INTERACTIVO -->
+    <div id="canvas-container" class="hidden">
+        <canvas id="roseCanvas"></canvas>
+
+        <div id="heart-frame" class="hidden-heart">
+            <svg viewBox="0 0 100 100" class="heart-svg">
+                <image id="uploaded-img" href="" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#heart-clip)"/>
+            </svg>
+        </div>
+
+        <!--El diploma final-->
+        <div id="diploma" class="hidden-diploma">
+            <div class="diploma-content">
+                <button id="btn-close-diploma" aria-label="Cerrar">&times;</button>
+
+                <div id="diploma-heart-frame">
+                    <svg viewBox="0 0 100 100" class="heart-svg">
+                        <defs>
+                            <clipPath id="heart-clip">
+                                <path d="M50,30 C35,10 0,15 0,45 C0,70 40,90 50,100 C60,90 100,70 100,45 C100,15 65,10 50,30 Z"/>
+                            </clipPath>
+                        </defs>
+                        <image id="diploma-uploaded-img" href="" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#heart-clip)"/>
+                    </svg>
+                </div>
+
+                <h3 id="diploma-reason"></h3>
+                <h1 id="diploma-name"></h1>
+                <p id="diploma-poem"></p>
+                <div class="diploma-footer">Con amor perpetuo ❤️</div>
+                <button id="btn-restart">Crear otro</button>
+            </div>
+        </div>
+    </div>
+    <!--Llamamos a la logica (JS)-->
+    <script src="js/main.js"></script>
+</body>
+</html>

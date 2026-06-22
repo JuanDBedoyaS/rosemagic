@@ -1,0 +1,334 @@
+/* ==========================================================================
+   ESTILOS GENERALES Y RESET
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: #0b090a; /* Fondo oscuro para resaltar la rosa y pirotecnia */
+    color: #f5f3f4;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow: hidden; /* Cambiado a hidden para evitar scrollbars durante animaciones */
+}
+
+/* ==========================================================================
+   FORMULARIO (PANTALLA 1)
+   ========================================================================== */
+.card {
+    background: rgba(22, 26, 29, 0.95);
+    border: 1px solid #ba181b;
+    border-radius: 15px;
+    padding: 30px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 8px 32px 0 rgba(186, 24, 27, 0.3);
+    transition: all 0.5s ease;
+}
+
+h2 {
+    color: #e5383b;
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #f5f3f4;
+    font-size: 0.95rem;
+}
+
+/* Soporte unificado para textos, textareas e input file */
+input[type="text"], input[type="file"], textarea {
+    width: 100%;
+    padding: 12px;
+    background: #161a1d;
+    border: 1px solid #660708;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+/* Estilización sutil para el cargador de archivos */
+input[type="file"] {
+    font-size: 0.9rem;
+    color: #b7b7a4;
+    cursor: pointer;
+}
+
+input[type="text"]:focus, textarea:focus, input[type="file"]:focus {
+    outline: none;
+    border-color: #e5383b;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(45deg, #a4161a, #e5383b);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(229, 56, 59, 0.4);
+}
+
+/* ==========================================================================
+   ESCENARIO DE ANIMACIÓN (PANTALLA 2)
+   ========================================================================== */
+#canvas-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #050505;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   NUEVO: MARCO DE CORAZÓN (FOTO DE LA PAREJA)
+   -------------------------------------------------------------------------- */
+#heart-frame {
+    position: absolute;
+    width: 80px; 
+    height: 80px;
+    /* Forzamos que el centro del elemento sea el eje de coordenadas */
+    transform: translate(-50%, -50%) scale(0); 
+    z-index: 99; /* Lo ponemos por encima de canvas y diplomas para asegurar el clic */
+    filter: drop-shadow(0 0 10px rgba(229, 56, 59, 0.8));
+    transition: opacity 1s, transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    pointer-events: auto; /* Asegura que responda a interacciones */
+}
+
+/* Cuando se añade la clase para mostrarlo, mantiene su traslación de centrado */
+#heart-frame.show-heart {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+
+.heart-svg {
+    width: 100%;
+    height: 100%;
+    animation: pulse 2s infinite ease-in-out; /* Latido romántico constante */
+}
+
+/* Animación de latido para la foto central */
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+/* Controladores de estado para el Corazón */
+.hidden-heart {
+    opacity: 0;
+    transform: scale(0);
+    pointer-events: none;
+}
+
+.show-heart {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Clases auxiliares globales de control */
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   EL DIPLOMA DE POEMA
+   ========================================================================== */
+/* ==========================================================================
+   ESTILOS GENERALES DEL DIPLOMA (CORREGIDO PARA CENTRADO ABSOLUTO)
+   ========================================================================== */
+
+/* Esta clase ahora actúa como el contenedor de fondo opaco en pantalla completa */
+.hidden-diploma {
+    position: fixed;        /* Forzado para que flote sobre todo el canvas */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5); /* Fondo oscuro sutil para dar contraste */
+    
+    /* El truco mágico: Flexbox centra el contenido horizontal y verticalmente */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    opacity: 0;
+    pointer-events: none;
+    z-index: 80;            /* Muy por encima del canvas, pero abajo del corazón flotante (#heart-frame z-index: 99) */
+    
+    /* Animación de entrada elegante con un ligero giro */
+    transform: scale(0.9) rotate(-2deg);
+    transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Cuando se activa el diploma por JS, se vuelve visible y se endereza */
+.show-diploma {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    pointer-events: auto;
+}
+
+/* El pergamino físico interno */
+.diploma-content {
+    background: #fdf6e2; /* Color tipo pergamino antiguo */
+    color: #2b2d42;
+    padding: 40px;
+    border-radius: 4px;
+    width: 85%;          /* Deja un margen estético a los lados en pantallas chicas */
+    max-width: 480px;    /* Ancho ideal para que no rompa la estética vertical de TikTok */
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 40px rgba(139,94,60,0.2);
+    border: 12px double #8b5e3c;
+    text-align: center;
+    position: relative;
+    box-sizing: border-box; /* Evita que el padding sume tamaño extra */
+}
+
+#diploma-reason {
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin-bottom: 10px;
+}
+
+#diploma-name {
+    font-family: 'Times New Roman', serif;
+    font-size: 2.2rem;
+    color: #a4161a;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #8b5e3c;
+    padding-bottom: 10px;
+}
+
+#diploma-poem {
+    font-family: 'Georgia', serif;
+    font-size: 1.2rem;
+    line-height: 1.8;
+    font-style: italic;
+    white-space: pre-line; /* Mantiene los saltos de línea */
+    margin-bottom: 30px;
+    color: #1b4332;
+}
+
+.diploma-footer {
+    font-family: 'Georgia', serif;
+    font-weight: bold;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+#btn-restart {
+    background: #8b5e3c;
+    font-size: 0.9rem;
+    padding: 10px 20px;
+    width: auto;
+}
+
+/* Corazón miniatura dentro del diploma */
+#diploma-heart-frame {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 15px auto;
+    filter: drop-shadow(0 0 6px rgba(164, 22, 26, 0.5));
+}
+
+/* Botón X para cerrar */
+#btn-close-diploma {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: #a4161a;
+    font-size: 2rem;
+    font-weight: bold;
+    width: auto;
+    padding: 0;
+    cursor: pointer;
+    line-height: 1;
+    transition: transform 0.2s, color 0.2s;
+    z-index: 85;
+}
+
+#btn-close-diploma:hover {
+    color: #e5383b;
+    transform: scale(1.2);
+    box-shadow: none;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (MÓVILES)
+   ========================================================================== */
+@media (max-width: 480px) {
+    .card {
+        padding: 20px;
+    }
+    
+    /* Reducción proporcional del corazón flotante en móviles */
+    #heart-frame {
+        width: 60px;
+        height: 60px;
+    }
+
+    /* Reducciones óptimas para el pergamino en celulares */
+    .diploma-content {
+        padding: 30px 20px;
+        border: 8px double #8b5e3c; /* Reducimos el borde doble para ganar espacio */
+    }
+    
+    #diploma-name {
+        font-size: 1.6rem;
+        margin-bottom: 15px;
+    }
+    
+    #diploma-poem {
+        font-size: 0.95rem; /* Ajuste sutil para que el poema largo de Natalia no requiera scroll */
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    #btn-close-diploma {
+        top: 10px;
+        right: 15px;
+        font-size: 1.8rem;
+    }
+}
